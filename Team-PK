@@ -1,0 +1,65 @@
+Team-PK
+id - B200403
+id - B201631
+id - B200034
+
+
+problem statement : instead of assigning patients(pet) to doctors manually
+we use an AI model such that by symptoms of the pet AI model will assign a suitable 
+specialist within a suitable slot.
+
+
+
+
+import pandas as pd
+import numpy as np
+import seaborn as sns
+import matplotlib.pyplot as plt
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score
+
+
+
+data = pd.read_excel("Downloads/specialist.xlsx")
+data.head()
+
+x = data.drop(['Disease', 'Unnamed: 0'], axis = 1)
+y = data.Disease
+
+
+from sklearn.model_selection import train_test_split
+
+x_train, x_test, y_train , y_test = train_test_split(x ,y, random_state = 50)
+
+
+model = RandomForestClassifier(n_estimators=200)
+model.fit(x_train, y_train)
+predictions = model.predict(x_test)
+accuracy_score(y_test, predictions)
+
+
+model = LogisticRegression(max_iter = 1000)
+model.fit(x_train, y_train)
+predictions = model.predict(x_test)
+accuracy_score(y_test, predictions)
+
+import pickle
+pickle.dump(model, open('Specalist.pkl', 'wb'))
+
+model = pickle.load(open('Specalist.pkl', 'rb'))
+
+
+
+test_data = pd.DataFrame([{
+    'Fever': 1,
+    'Cough': 0,
+    'Headache': 1,
+   
+}])
+
+
+prediction = model.predict(test_data)
+print("Predicted Disease:", prediction[0])
+
+
